@@ -171,6 +171,12 @@ CREATE INDEX IF NOT EXISTS idx_curation_suggestions_repo_status ON curation_sugg
 
 // Quote each term so FTS5 keywords such as AND/OR/NOT/NEAR are matched as
 // plain words instead of being parsed as query operators.
+// Keep Unicode letters/digits so non-ASCII words (e.g. "ação", "Деплой")
+// reach FTS5 instead of being stripped into an empty query.
+function stripFtsPunctuation(input: string): string {
+  return input.replace(/[^\p{L}\p{N}\p{M}_\s]/gu, " ").trim();
+}
+
 function ftsPrefixTerm(word: string): string {
   return `"${word.replace(/"/g, '""')}"*`;
 }
@@ -497,7 +503,7 @@ export class LocalStore {
     const whereClause = conditions.join(" AND ");
     const k = query.k ?? 10;
 
-    const rawQuery = query.query.replace(/[^\w\s]/g, " ").trim();
+    const rawQuery = stripFtsPunctuation(query.query);
     const words = rawQuery.split(/\s+/).filter((w) => w.length > 0);
     
     // Use prefix matching without quotes for more flexible search
@@ -657,7 +663,7 @@ export class LocalStore {
     }
 
     if (query.search) {
-      const rawSearch = query.search.replace(/[^\w\s]/g, " ").trim();
+      const rawSearch = stripFtsPunctuation(query.search);
       const searchWords = rawSearch.split(/\s+/).filter((w) => w.length >= 2);
       const ftsSearch = searchWords.length > 0 ? `(${searchWords.map(ftsPrefixTerm).join(" OR ")})` : "";
       if (ftsSearch) {
@@ -722,7 +728,7 @@ export class LocalStore {
     }
 
     if (query.search) {
-      const rawSearch = query.search.replace(/[^\w\s]/g, " ").trim();
+      const rawSearch = stripFtsPunctuation(query.search);
       const searchWords = rawSearch.split(/\s+/).filter((w) => w.length >= 2);
       const ftsSearch = searchWords.length > 0 ? `(${searchWords.map(ftsPrefixTerm).join(" OR ")})` : "";
       if (ftsSearch) {
