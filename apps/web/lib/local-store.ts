@@ -158,6 +158,12 @@ function ftsPrefixTerm(word: string): string {
   return `${ftsTerm(word)}*`;
 }
 
+// Replace punctuation with spaces while keeping Unicode letters, digits and
+// combining marks, so non-ASCII words ("ação", "Деплой") stay searchable.
+function stripFtsPunctuation(input: string): string {
+  return input.replace(/[^\p{L}\p{N}\p{M}_\s]/gu, " ").trim();
+}
+
 export class WebLocalStore {
   private db: Database.Database;
 
@@ -297,8 +303,7 @@ export class WebLocalStore {
         conditions.push("id LIKE ?");
         params.push(`${searchTerm}%`);
       } else {
-        const fts = searchTerm
-          .replace(/[^\w\s]/g, " ")
+        const fts = stripFtsPunctuation(searchTerm)
           .split(/\s+/)
           .filter(Boolean)
           .map(ftsTerm)
@@ -370,8 +375,7 @@ export class WebLocalStore {
         conditions.push("id LIKE ?");
         params.push(`${searchTerm}%`);
       } else {
-        const fts = searchTerm
-          .replace(/[^\w\s]/g, " ")
+        const fts = stripFtsPunctuation(searchTerm)
           .split(/\s+/)
           .filter(Boolean)
           .map(ftsTerm)
@@ -901,7 +905,7 @@ export class WebLocalStore {
       params.push(...query.types);
     }
 
-    const rawQuery = query.query.replace(/[^\w\s]/g, " ").trim();
+    const rawQuery = stripFtsPunctuation(query.query);
     const words = rawQuery.split(/\s+/).filter((w) => w.length >= 2);
     const ftsQuery = words.length > 0 ? `(${words.map(ftsPrefixTerm).join(" OR ")})` : "";
 
