@@ -6,6 +6,14 @@
 
 * **cli:** require Node.js 24.15+ and use its built-in SQLite driver, removing the native `better-sqlite3` install dependency and its deprecated `prebuild-install` warning while preserving existing local database files
 
+## [0.11.51](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.50...v0.11.51) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** patch cross-spawn command injection advisory (GHSA-ghv9-86vm-4v8m) ([#237](https://github.com/MiguelMedeiros/unforgit/issues/237)) ([366ef6c](https://github.com/MiguelMedeiros/unforgit/commit/366ef6c6a79ff81f0afd08453adb0699548d8d5f))
+* **web:** keep non-ASCII words in dashboard FTS recall and search ([#235](https://github.com/MiguelMedeiros/unforgit/issues/235)) ([9094634](https://github.com/MiguelMedeiros/unforgit/commit/90946343ed9678eb9173ab4a50e301ffb7d8f9d0))
+
 ## [0.11.50](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.49...v0.11.50) (2026-11-28)
 
 
