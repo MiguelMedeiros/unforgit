@@ -1,6 +1,6 @@
 {
   "name": "unforgit-monorepo",
-  "version": "0.11.52",
+  "version": "0.11.53",
   "private": true,
   "description": "Repository memory system — shared + local knowledge for agents and developers",
   "type": "module",

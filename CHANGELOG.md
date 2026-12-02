@@ -6,6 +6,13 @@
 
 * **cli:** require Node.js 24.15+ and use its built-in SQLite driver, removing the native `better-sqlite3` install dependency and its deprecated `prebuild-install` warning while preserving existing local database files
 
+## [0.11.53](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.52...v0.11.53) (2026-12-02)
+
+
+### Bug Fixes
+
+* **db:** keep non-ASCII words in remote PostgreSQL FTS recall ([#240](https://github.com/MiguelMedeiros/unforgit/issues/240)) ([52d46a0](https://github.com/MiguelMedeiros/unforgit/commit/52d46a0f00ad6a3afee3c0b8229cd32a471144cc))
+
 ## [0.11.52](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.51...v0.11.52) (2026-12-02)
 
 
