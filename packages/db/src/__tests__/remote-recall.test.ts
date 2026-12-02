@@ -73,4 +73,18 @@ describe("RemoteStore.recall", () => {
     expect(sql).toContain("LIMIT $4");
     expect(params).toEqual(["deprecated memory", "org", "repo", 20]);
   });
+
+  it("keeps non-ASCII words in the PostgreSQL FTS query", async () => {
+    const { store, prisma } = buildStoreWithPrisma();
+
+    await store.recall({
+      orgId: "org",
+      repoId: "repo",
+      query: "configuração, ação! Привет?",
+    });
+
+    expect(prisma.$queryRawUnsafe).toHaveBeenCalledTimes(1);
+    const [, ...params] = prisma.$queryRawUnsafe.mock.calls[0];
+    expect(params[0]).toBe("configuração  ação  Привет");
+  });
 });

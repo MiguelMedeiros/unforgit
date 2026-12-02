@@ -353,7 +353,10 @@ export class RemoteStore {
     const usageStats = await this.getUsageStats(query.orgId, query.repoId);
     const usageMap = new Map(usageStats.map((stat) => [stat.memoryId, stat]));
 
-    const sanitizedQuery = query.query.replace(/[^\w\s]/g, " ").trim();
+    // Unicode-aware: keep letters/numbers/marks so non-ASCII words survive.
+    const sanitizedQuery = query.query
+      .replace(/[^\p{L}\p{N}\p{M}_\s]/gu, " ")
+      .trim();
 
     if (sanitizedQuery) {
       const params: unknown[] = [sanitizedQuery, query.orgId, query.repoId];
