@@ -14,6 +14,21 @@ describe("auto-link query builder", () => {
     expect(query).toContain("tombstones");
   });
 
+  it("keeps accented words intact instead of splitting them", () => {
+    const query = buildAutoLinkQuery("Configuração de sincronização remota", 10);
+
+    expect(query?.split(" ")).toEqual(
+      expect.arrayContaining(["configuração", "sincronização", "remota"]),
+    );
+    expect(query).not.toContain("configura ");
+  });
+
+  it("builds a query for non-Latin text", () => {
+    const query = buildAutoLinkQuery("Синхронизация памяти, ошибка!", 10);
+
+    expect(query).toBe("синхронизация памяти ошибка");
+  });
+
   it("returns undefined when text only contains stop words", () => {
     const query = buildAutoLinkQuery("the and or but if with for");
     expect(query).toBeUndefined();
