@@ -18,7 +18,7 @@ export function buildAutoLinkQuery(
   const terms = text
     .toLowerCase()
     .replace(/[_-]/g, " ")
-    .replace(/[^\w\s]/g, " ")
+    .replace(/[^\p{L}\p{N}\p{M}\s]/gu, " ")
     .split(/\s+/)
     .filter((word) => word.length > 2)
     .filter((word) => !AUTO_LINK_STOP_WORDS.has(word))
