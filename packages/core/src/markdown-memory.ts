@@ -68,21 +68,14 @@ function checksumFor(text: string): string {
   return createHash("sha256").update(text.trim(), "utf8").digest("hex");
 }
 
+const TAG_CHAR = /^[\p{L}\p{N}\p{M}_-]$/u;
+
 function isTagChar(char: string): boolean {
-  const code = char.charCodeAt(0);
-  return (
-    (code >= 97 && code <= 122) ||
-    (code >= 48 && code <= 57) ||
-    char === "_" ||
-    char === "-"
-  );
+  return TAG_CHAR.test(char);
 }
 
 function normalizeTag(tag: string): string {
-  const slug = tag
-    .trim()
-    .toLowerCase()
-    .split("")
+  const slug = Array.from(tag.trim().toLowerCase())
     .map((char) => isTagChar(char) ? char : "-")
     .join("");
   let start = 0;
