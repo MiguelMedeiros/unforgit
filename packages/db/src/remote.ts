@@ -142,6 +142,19 @@ function isWithinScope(
   );
 }
 
+/**
+ * Writes persist lowercased org/repo ids, so reads must match that invariant.
+ */
+function withNormalizedScope<T extends { orgId: string; repoId: string }>(
+  query: T,
+): T {
+  return {
+    ...query,
+    orgId: query.orgId.toLowerCase(),
+    repoId: query.repoId.toLowerCase(),
+  };
+}
+
 export class RemoteStore {
   private prisma: PrismaClient;
   private autoEmbeddingEnabled: boolean;
@@ -323,7 +336,8 @@ export class RemoteStore {
       : undefined;
   }
 
-  async recall(query: RecallQuery): Promise<RecallResult[]> {
+  async recall(rawQuery: RecallQuery): Promise<RecallResult[]> {
+    const query = withNormalizedScope(rawQuery);
     const k = query.k ?? 10;
 
     const where: Record<string, unknown> = {
@@ -478,7 +492,8 @@ export class RemoteStore {
       });
   }
 
-  async list(query: ListQuery): Promise<Memory[]> {
+  async list(rawQuery: ListQuery): Promise<Memory[]> {
+    const query = withNormalizedScope(rawQuery);
     const where: Record<string, unknown> = {
       orgId: query.orgId,
       repoId: query.repoId,
@@ -523,7 +538,8 @@ export class RemoteStore {
     return filtered.slice(offset, offset + limit);
   }
 
-  async count(query: ListQuery): Promise<number> {
+  async count(rawQuery: ListQuery): Promise<number> {
+    const query = withNormalizedScope(rawQuery);
     const where: Record<string, unknown> = {
       orgId: query.orgId,
       repoId: query.repoId,
@@ -566,7 +582,11 @@ export class RemoteStore {
     ).length;
   }
 
-  async stats(orgId: string, repoId: string): Promise<StoreStats> {
+  async stats(rawOrgId: string, rawRepoId: string): Promise<StoreStats> {
+    const { orgId, repoId } = withNormalizedScope({
+      orgId: rawOrgId,
+      repoId: rawRepoId,
+    });
     const rows = await this.prisma.$queryRawUnsafe<
       Array<{
         memory_type: string;
@@ -998,7 +1018,7 @@ export class RemoteStore {
   }
 
   async getTombstones(orgId: string, repoId: string, sinceSyncedAt?: Date): Promise<Tombstone[]> {
-    const where: Record<string, unknown> = { orgId, repoId };
+    const where: Record<string, unknown> = withNormalizedScope({ orgId, repoId });
 
     if (sinceSyncedAt) {
       where.OR = [
@@ -1019,7 +1039,7 @@ export class RemoteStore {
 
   async getUnsyncedTombstones(orgId: string, repoId: string): Promise<Tombstone[]> {
     const rows = await this.prisma.tombstone.findMany({
-      where: { orgId, repoId, syncedAt: null },
+      where: { ...withNormalizedScope({ orgId, repoId }), syncedAt: null },
       orderBy: { deletedAt: "asc" },
     });
 
@@ -1119,8 +1139,7 @@ export class RemoteStore {
   async getModifiedSince(orgId: string, repoId: string, since: Date): Promise<Memory[]> {
     const rows = await this.prisma.memory.findMany({
       where: {
-        orgId,
-        repoId,
+        ...withNormalizedScope({ orgId, repoId }),
         updatedAt: { gt: since },
       },
       orderBy: { updatedAt: "asc" },
