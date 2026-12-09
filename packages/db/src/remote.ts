@@ -838,7 +838,8 @@ export class RemoteStore {
     }));
   }
 
-  async getAllLinks(orgId: string, repoId: string): Promise<MemoryLink[]> {
+  async getAllLinks(rawOrgId: string, rawRepoId: string): Promise<MemoryLink[]> {
+    const { orgId, repoId } = withNormalizedScope({ orgId: rawOrgId, repoId: rawRepoId });
     const rows = await this.prisma.memoryLink.findMany({
       where: {
         source: { orgId, repoId },
@@ -1540,9 +1541,10 @@ export class RemoteStore {
   }
 
   async getMemoriesWithoutEmbeddings(
-    orgId: string,
-    repoId: string
+    rawOrgId: string,
+    rawRepoId: string
   ): Promise<Memory[]> {
+    const { orgId, repoId } = withNormalizedScope({ orgId: rawOrgId, repoId: rawRepoId });
     const memories = await this.prisma.$queryRaw<Array<Record<string, unknown>>>`
       SELECT m.* FROM memories m
       LEFT JOIN memory_embeddings e ON m.id = e.memory_id
@@ -1584,9 +1586,10 @@ export class RemoteStore {
   }
 
   async getUsageStats(
-    orgId: string,
-    repoId: string
+    rawOrgId: string,
+    rawRepoId: string
   ): Promise<Array<{ memoryId: string; count: number; lastUsed: Date }>> {
+    const { orgId, repoId } = withNormalizedScope({ orgId: rawOrgId, repoId: rawRepoId });
     const stats = await this.prisma.$queryRaw<
       Array<{ memory_id: string; count: bigint; last_used: Date }>
     >`
@@ -1609,9 +1612,10 @@ export class RemoteStore {
   }
 
   async getEmbeddingStats(
-    orgId: string,
-    repoId: string
+    rawOrgId: string,
+    rawRepoId: string
   ): Promise<{ total: number; withEmbedding: number; withoutEmbedding: number }> {
+    const { orgId, repoId } = withNormalizedScope({ orgId: rawOrgId, repoId: rawRepoId });
     const result = await this.prisma.$queryRaw<
       Array<{ total: bigint; with_embedding: bigint }>
     >`
@@ -1635,7 +1639,8 @@ export class RemoteStore {
   }
 
   async findSimilar(query: FindSimilarQuery): Promise<RecallResult[]> {
-    const { orgId, repoId, memoryId, threshold = 0.3, k = 10 } = query;
+    const { memoryId, threshold = 0.3, k = 10 } = query;
+    const { orgId, repoId } = withNormalizedScope(query);
 
     const memory = await this.getById(memoryId);
     if (!memory) {
@@ -1834,9 +1839,10 @@ export class RemoteStore {
   }
 
   async resetAll(
-    orgId: string,
-    repoId: string,
+    rawOrgId: string,
+    rawRepoId: string,
   ): Promise<{ memoriesDeleted: number; linksDeleted: number; embeddingsDeleted: number }> {
+    const { orgId, repoId } = withNormalizedScope({ orgId: rawOrgId, repoId: rawRepoId });
     let includeEmbeddings = true;
     let includeUsage = true;
     let transactionConflictRetries = 0;
@@ -2221,7 +2227,7 @@ export class RemoteStore {
     });
   }
 
-  async getRepoUsers(orgId: string, repoId: string): Promise<Array<{
+  async getRepoUsers(rawOrgId: string, rawRepoId: string): Promise<Array<{
     id: string;
     userId: string;
     orgId: string;
@@ -2236,6 +2242,7 @@ export class RemoteStore {
       avatarUrl: string | null;
     };
   }>> {
+    const { orgId, repoId } = withNormalizedScope({ orgId: rawOrgId, repoId: rawRepoId });
     return this.prisma.userRepoAccess.findMany({
       where: { orgId, repoId },
       include: {
@@ -2477,11 +2484,12 @@ export class RemoteStore {
   }
 
   async dailyCounts(
-    orgId: string,
-    repoId: string,
+    rawOrgId: string,
+    rawRepoId: string,
     days: number,
     sinceDate?: Date
   ): Promise<Array<{ date: string; count: number }>> {
+    const { orgId, repoId } = withNormalizedScope({ orgId: rawOrgId, repoId: rawRepoId });
     const startDate = sinceDate ?? new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
     const rows = await this.prisma.$queryRaw<Array<{ date: string; count: bigint }>>`
@@ -2501,9 +2509,10 @@ export class RemoteStore {
   }
 
   async hourlyCounts(
-    orgId: string,
-    repoId: string
+    rawOrgId: string,
+    rawRepoId: string
   ): Promise<Array<{ hour: number; count: number }>> {
+    const { orgId, repoId } = withNormalizedScope({ orgId: rawOrgId, repoId: rawRepoId });
     const rows = await this.prisma.$queryRaw<Array<{ hour: number; count: bigint }>>`
       SELECT EXTRACT(HOUR FROM created_at)::int as hour, COUNT(*) as count
       FROM memories
@@ -2521,10 +2530,11 @@ export class RemoteStore {
   }
 
   async weeklyTrend(
-    orgId: string,
-    repoId: string,
+    rawOrgId: string,
+    rawRepoId: string,
     weeks: number
   ): Promise<Array<{ week: string; count: number }>> {
+    const { orgId, repoId } = withNormalizedScope({ orgId: rawOrgId, repoId: rawRepoId });
     const startDate = new Date(Date.now() - weeks * 7 * 24 * 60 * 60 * 1000);
 
     const rows = await this.prisma.$queryRaw<Array<{ week: string; count: bigint }>>`
@@ -2544,11 +2554,12 @@ export class RemoteStore {
   }
 
   async topTags(
-    orgId: string,
-    repoId: string,
+    rawOrgId: string,
+    rawRepoId: string,
     limit: number,
     sinceDate?: Date
   ): Promise<Array<{ tag: string; count: number }>> {
+    const { orgId, repoId } = withNormalizedScope({ orgId: rawOrgId, repoId: rawRepoId });
     let rows: Array<{ tag: string; count: bigint }>;
 
     if (sinceDate) {
@@ -2665,10 +2676,10 @@ export class RemoteStore {
       where.apiKeyId = { in: filters.apiKeyIds };
     }
     if (filters.orgId) {
-      where.orgId = filters.orgId;
+      where.orgId = filters.orgId.toLowerCase();
     }
     if (filters.repoId) {
-      where.repoId = filters.repoId;
+      where.repoId = filters.repoId.toLowerCase();
     }
     if (filters.operation) {
       where.operation = filters.operation;
@@ -2735,10 +2746,10 @@ export class RemoteStore {
       where.apiKeyId = { in: filters.apiKeyIds };
     }
     if (filters.orgId) {
-      where.orgId = filters.orgId;
+      where.orgId = filters.orgId.toLowerCase();
     }
     if (filters.repoId) {
-      where.repoId = filters.repoId;
+      where.repoId = filters.repoId.toLowerCase();
     }
     if (filters.operation) {
       where.operation = filters.operation;
