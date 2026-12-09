@@ -6,6 +6,14 @@
 
 * **cli:** require Node.js 24.15+ and use its built-in SQLite driver, removing the native `better-sqlite3` install dependency and its deprecated `prebuild-install` warning while preserving existing local database files
 
+## [0.11.55](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.54...v0.11.55) (2026-12-09)
+
+
+### Bug Fixes
+
+* **db:** lowercase scope ids on remaining remote reads and reset ([#247](https://github.com/MiguelMedeiros/unforgit/issues/247)) ([9713c77](https://github.com/MiguelMedeiros/unforgit/commit/9713c77545e58a41245b5ea19f6eeded1869bf96))
+* **db:** match lowercased scope ids on remote reads ([#245](https://github.com/MiguelMedeiros/unforgit/issues/245)) ([25a9f07](https://github.com/MiguelMedeiros/unforgit/commit/25a9f0714f5e6d1a7bc1a10ac538fd2f459cdaea))
+
 ## [0.11.54](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.53...v0.11.54) (2026-12-06)
 
 
