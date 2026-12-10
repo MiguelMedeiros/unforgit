@@ -18,6 +18,7 @@ vi.mock("@/lib/stores", () => ({
 
 vi.mock("@/lib/remote-headers", () => ({
   getRemoteHeaders: (headers: Record<string, string> = {}) => headers,
+  REMOTE_REQUEST_TIMEOUT_MS: 10_000,
 }));
 
 import { POST } from "../../app/api/sync/route";
