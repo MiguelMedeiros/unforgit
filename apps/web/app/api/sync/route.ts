@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLocalStore, getConfig } from "@/lib/stores";
 import type { Memory, Tombstone, SyncResult, SyncConflict, ConflictResolution, LinkType } from "@/lib/types";
-import { getRemoteHeaders as remoteHeaders } from "@/lib/remote-headers";
+import {
+  getRemoteHeaders as remoteHeaders,
+  REMOTE_REQUEST_TIMEOUT_MS,
+} from "@/lib/remote-headers";
 
 const CONFLICT_RESOLUTIONS: readonly ConflictResolution[] = [
   "local_wins",
@@ -16,6 +19,11 @@ function isConflictResolution(value: unknown): value is ConflictResolution {
 
 function getRemoteHeaders(): Record<string, string> {
   return remoteHeaders({ "Content-Type": "application/json" });
+}
+
+/** Remote call bounded by the shared timeout so a stalled remote cannot hang sync. */
+function remoteFetch(url: string, init: RequestInit): Promise<Response> {
+  return fetch(url, { ...init, signal: AbortSignal.timeout(REMOTE_REQUEST_TIMEOUT_MS) });
 }
 
 interface RemoteMemory {
@@ -146,7 +154,7 @@ export async function POST(request: NextRequest) {
 
   // PHASE 1: Pull tombstones from remote and apply locally
   try {
-    const tombstonesRes = await fetch(
+    const tombstonesRes = await remoteFetch(
       `${config.remote.url}/v1/sync/tombstones?${scopeQuery}`,
       { method: "GET", headers: getRemoteHeaders() }
     );
@@ -179,7 +187,7 @@ export async function POST(request: NextRequest) {
     if (lastSyncAt) pullParams.set("since", lastSyncAt.toISOString());
     const pullUrl = `${config.remote.url}/v1/sync/pull?${pullParams.toString()}`;
 
-    const pullRes = await fetch(pullUrl, {
+    const pullRes = await remoteFetch(pullUrl, {
       method: "GET",
       headers: getRemoteHeaders(),
     });
@@ -227,7 +235,7 @@ export async function POST(request: NextRequest) {
   const localTombstones = local.getUnsyncedTombstones(orgId, repoId);
   for (const tombstone of localTombstones) {
     try {
-      const res = await fetch(`${config.remote.url}/v1/sync/tombstones`, {
+      const res = await remoteFetch(`${config.remote.url}/v1/sync/tombstones`, {
         method: "POST",
         headers: getRemoteHeaders(),
         body: JSON.stringify({
@@ -269,7 +277,7 @@ export async function POST(request: NextRequest) {
 
   for (const memory of localMemories) {
     try {
-      const res = await fetch(`${config.remote.url}/v1/sync/push`, {
+      const res = await remoteFetch(`${config.remote.url}/v1/sync/push`, {
         method: "POST",
         headers: getRemoteHeaders(),
         body: JSON.stringify({
@@ -328,7 +336,7 @@ export async function POST(request: NextRequest) {
   // PHASE 5: Pull links from remote
   let linksPulled = 0;
   try {
-    const linksRes = await fetch(
+    const linksRes = await remoteFetch(
       `${config.remote.url}/v1/sync/links?${scopeQuery}`,
       { method: "GET", headers: getRemoteHeaders() }
     );
@@ -368,7 +376,7 @@ export async function POST(request: NextRequest) {
 
   for (const link of allLinks) {
     try {
-      const res = await fetch(`${config.remote.url}/v1/memory/${encodeURIComponent(link.sourceId)}/link`, {
+      const res = await remoteFetch(`${config.remote.url}/v1/memory/${encodeURIComponent(link.sourceId)}/link`, {
         method: "POST",
         headers: getRemoteHeaders(),
         body: JSON.stringify({

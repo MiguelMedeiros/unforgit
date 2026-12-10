@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLocalStore, getConfig } from "@/lib/stores";
-import { getRemoteHeaders } from "@/lib/remote-headers";
+import { getRemoteHeaders, REMOTE_REQUEST_TIMEOUT_MS } from "@/lib/remote-headers";
 
 export async function POST(
   _request: NextRequest,
@@ -64,6 +64,7 @@ export async function POST(
         confidence: memory.confidence,
         visibility: "repo",
       }),
+      signal: AbortSignal.timeout(REMOTE_REQUEST_TIMEOUT_MS),
     });
 
     if (!res.ok) {
