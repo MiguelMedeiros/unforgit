@@ -6,6 +6,14 @@
 
 * **cli:** require Node.js 24.15+ and use its built-in SQLite driver, removing the native `better-sqlite3` install dependency and its deprecated `prebuild-install` warning while preserving existing local database files
 
+## [0.11.56](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.55...v0.11.56) (2026-12-11)
+
+
+### Bug Fixes
+
+* **web:** bound dashboard graph remote fetches with a timeout ([#250](https://github.com/MiguelMedeiros/unforgit/issues/250)) ([4bcbfcf](https://github.com/MiguelMedeiros/unforgit/commit/4bcbfcf227a457f146b003d859814b379ff8aad8))
+* **web:** bound dashboard sync and promote remote calls with a timeout ([#248](https://github.com/MiguelMedeiros/unforgit/issues/248)) ([c108f60](https://github.com/MiguelMedeiros/unforgit/commit/c108f6018266ba4f71a0e2d55b078a28b8acdf54))
+
 ## [0.11.55](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.54...v0.11.55) (2026-12-09)
 
 
