@@ -8,6 +8,8 @@ const config = {
 const localStore = {
   getById: () => null,
   restore: () => true,
+  list: () => [],
+  getAllLinks: () => [],
 };
 
 vi.mock("@/lib/remote-headers", () => import("../../lib/remote-headers"));
@@ -20,6 +22,7 @@ vi.mock("@/lib/stores", () => ({
 import { GET as listMemories } from "../../app/api/memories/route";
 import { GET as getMemory } from "../../app/api/memories/[id]/route";
 import { POST as restoreMemory } from "../../app/api/memories/[id]/restore/route";
+import { GET as getGraph } from "../../app/api/graph/route";
 
 /** A remote that accepts the connection but never answers unless aborted. */
 function stalledFetch(): ReturnType<typeof vi.fn> {
@@ -80,5 +83,15 @@ describe("dashboard remote proxies against a stalled remote", () => {
 
     expect(res.status).toBe(200);
     expect(body.success).toBe(true);
+  }, 20_000);
+
+  it("GET /api/graph?source=remote returns an empty graph instead of hanging", async () => {
+    const req = new NextRequest("http://localhost/api/graph?source=remote");
+    const res = await settlesWithin(getGraph(req), 15_000);
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body.memories).toEqual([]);
+    expect(body.links).toEqual([]);
   }, 20_000);
 });

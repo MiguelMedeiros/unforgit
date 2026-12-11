@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLocalStore, getConfig } from "@/lib/stores";
-import { getRemoteHeaders } from "@/lib/remote-headers";
+import { getRemoteHeaders, REMOTE_REQUEST_TIMEOUT_MS } from "@/lib/remote-headers";
 import type { Memory, MemoryLink } from "@/lib/types";
 
 async function fetchRemoteGraph(
@@ -16,14 +16,19 @@ async function fetchRemoteGraph(
     params.set("offset", "0");
 
     const linkParams = new URLSearchParams({ orgId, repoId });
+    // One shared deadline so a remote that accepts the connection but never
+    // answers cannot hang the dashboard graph request.
+    const signal = AbortSignal.timeout(REMOTE_REQUEST_TIMEOUT_MS);
     const [memoriesRes, linksRes] = await Promise.all([
       fetch(`${remoteUrl}/v1/memories?${params.toString()}`, {
         cache: "no-store",
         headers: getRemoteHeaders(),
+        signal,
       }),
       fetch(`${remoteUrl}/v1/links?${linkParams.toString()}`, {
         cache: "no-store",
         headers: getRemoteHeaders(),
+        signal,
       }),
     ]);
 
