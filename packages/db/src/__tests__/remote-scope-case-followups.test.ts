@@ -91,6 +91,24 @@ describe("RemoteStore scope normalization follow-ups", () => {
     expectRawScope(prisma.$queryRaw.mock.calls[0]);
   });
 
+  it("runs hybrid semantic recall with lowercased org and repo ids", async () => {
+    const { store, prisma } = buildStore();
+    const internals = store as unknown as {
+      recall: ReturnType<typeof vi.fn>;
+      getUsageStats: ReturnType<typeof vi.fn>;
+    };
+    internals.recall = vi.fn().mockResolvedValue([]);
+    internals.getUsageStats = vi.fn().mockResolvedValue([]);
+
+    await store.recallWithEmbeddings(
+      { orgId: ORG, repoId: REPO, query: "sync", k: 5 },
+      [0.1, 0.2, 0.3],
+    );
+
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+    expectRawScope(prisma.$queryRaw.mock.calls[0]);
+  });
+
   it("computes analytics with lowercased org and repo ids", async () => {
     const { store, prisma } = buildStore();
 
