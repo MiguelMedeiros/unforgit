@@ -1449,9 +1449,10 @@ export class RemoteStore {
   }
 
   async recallWithEmbeddings(
-    query: RecallQuery,
+    rawQuery: RecallQuery,
     queryEmbedding?: number[]
   ): Promise<RecallResult[]> {
+    const query = withNormalizedScope(rawQuery);
     const ftsResults = await this.recall(query);
 
     if (!queryEmbedding) {
