@@ -160,4 +160,12 @@ describe("RemoteStore scope normalization follow-ups", () => {
     expect(prisma.apiKeyLog.findMany.mock.calls[0][0].where).toMatchObject(SCOPE);
     expect(prisma.apiKeyLog.count.mock.calls[0][0].where).toMatchObject(SCOPE);
   });
+  it("expires TTL memories using lowercased org and repo ids", async () => {
+    const { store, prisma } = buildStore();
+
+    await store.expireExpiredMemories(ORG, REPO);
+
+    const [args] = prisma.memory.findMany.mock.calls[0];
+    expect(args.where).toEqual({ status: "active", ...SCOPE });
+  });
 });
