@@ -727,11 +727,11 @@ export class RemoteStore {
     };
 
     if (orgId) {
-      where.orgId = orgId;
+      where.orgId = orgId.toLowerCase();
     }
 
     if (repoId) {
-      where.repoId = repoId;
+      where.repoId = repoId.toLowerCase();
     }
 
     const rows = await this.prisma.memory.findMany({
