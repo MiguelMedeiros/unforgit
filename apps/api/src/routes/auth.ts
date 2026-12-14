@@ -192,6 +192,9 @@ export async function verifyUserToken(
   }
 }
 
+// Bound outbound GitHub OAuth/API calls so a stalled upstream cannot hang the callback.
+const GITHUB_REQUEST_TIMEOUT_MS = 10_000;
+
 async function exchangeCodeForToken(code: string): Promise<string> {
   const clientId = process.env.GITHUB_CLIENT_ID;
   const clientSecret = process.env.GITHUB_CLIENT_SECRET;
@@ -211,6 +214,7 @@ async function exchangeCodeForToken(code: string): Promise<string> {
       client_secret: clientSecret,
       code,
     }),
+    signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
   });
 
   const data = await response.json();
@@ -228,6 +232,7 @@ async function getGitHubUser(accessToken: string): Promise<GitHubUser> {
       Authorization: `Bearer ${accessToken}`,
       Accept: "application/vnd.github.v3+json",
     },
+    signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -250,6 +255,7 @@ async function getGitHubUserRepos(accessToken: string): Promise<GitHubRepo[]> {
           Authorization: `Bearer ${accessToken}`,
           Accept: "application/vnd.github.v3+json",
         },
+        signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
       }
     );
 

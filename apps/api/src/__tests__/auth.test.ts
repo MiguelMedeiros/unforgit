@@ -161,6 +161,74 @@ describe("auth routes", () => {
     await app.close();
   });
 
+  it.each([
+    ["token exchange", 0],
+    ["user profile", 1],
+    ["repository list", 2],
+  ])(
+    "fails the GitHub OAuth callback instead of hanging when the %s request stalls",
+    async (_stage, stallAt) => {
+      process.env.GITHUB_CLIENT_ID = "client-id";
+      process.env.GITHUB_CLIENT_SECRET = "client-secret";
+      process.env.JWT_SECRET = "test-secret";
+      const store = {
+        upsertUser: vi.fn(),
+        syncUserRepoAccess: vi.fn(),
+      } as unknown as RemoteStore & {
+        upsertUser: ReturnType<typeof vi.fn>;
+        syncUserRepoAccess: ReturnType<typeof vi.fn>;
+      };
+      const timeoutSpy = vi
+        .spyOn(AbortSignal, "timeout")
+        .mockImplementation(() =>
+          AbortSignal.abort(new DOMException("The operation timed out.", "TimeoutError")),
+        );
+      const responses = [
+        () => new Response(JSON.stringify({ access_token: "github-token" })),
+        () =>
+          new Response(
+            JSON.stringify({ id: 123, login: "octocat", name: null, email: null, avatar_url: "" }),
+          ),
+        () => new Response(JSON.stringify([])),
+      ];
+      let call = 0;
+      vi.spyOn(globalThis, "fetch").mockImplementation((_input, init) => {
+        const index = call++;
+        if (index !== stallAt) return Promise.resolve(responses[index]());
+        // Simulate a GitHub request that never answers: settle only on abort.
+        return new Promise<Response>((_resolve, reject) => {
+          const signal = init?.signal;
+          if (!signal) return;
+          if (signal.aborted) return reject(signal.reason);
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        });
+      });
+      const app = await buildApp(store);
+      const authResponse = await app.inject({ method: "GET", url: "/v1/auth/github" });
+      const state = new URL(authResponse.headers.location as string).searchParams.get("state");
+      const cookie = String(authResponse.headers["set-cookie"]).split(";", 1)[0];
+
+      const response = await app.inject({
+        method: "GET",
+        url: `/v1/auth/github/callback?code=abc&state=${state}`,
+        headers: { cookie },
+      });
+
+      expect(response.statusCode).toBe(302);
+      expect(response.headers.location).toContain("/auth/callback?error=");
+      expect(timeoutSpy).toHaveBeenCalledWith(expect.any(Number));
+      for (const [ms] of timeoutSpy.mock.calls) {
+        expect(ms).toBeGreaterThan(0);
+        expect(ms).toBeLessThanOrEqual(30_000);
+      }
+      expect(store.upsertUser).not.toHaveBeenCalled();
+      expect(store.syncUserRepoAccess).not.toHaveBeenCalled();
+
+      await app.close();
+    },
+    3_000,
+  );
+
   it("replaces stale repository access after a complete GitHub refresh", async () => {
     process.env.GITHUB_CLIENT_ID = "client-id";
     process.env.GITHUB_CLIENT_SECRET = "client-secret";
