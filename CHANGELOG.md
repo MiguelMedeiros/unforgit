@@ -6,6 +6,13 @@
 
 * **cli:** require Node.js 24.15+ and use its built-in SQLite driver, removing the native `better-sqlite3` install dependency and its deprecated `prebuild-install` warning while preserving existing local database files
 
+## [0.11.59](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.58...v0.11.59) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** override semver to patched versions (GHSA-rfgr-cjwv-66j6) ([#256](https://github.com/MiguelMedeiros/unforgit/issues/256)) ([22ea9e1](https://github.com/MiguelMedeiros/unforgit/commit/22ea9e19e2bc66183c6158e13b9515aa0fdf4005))
+
 ## [0.11.58](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.57...v0.11.58) (2026-12-14)
 
 
