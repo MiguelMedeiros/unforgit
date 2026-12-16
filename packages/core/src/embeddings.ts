@@ -29,6 +29,12 @@ export interface ResolvedEmbeddingProvider {
   reason?: string;
 }
 
+// Embeddings sit on interactive recall paths that fall back to full-text
+// search on failure; the SDK defaults (10 min timeout, 2 retries) would stall
+// recall for up to ~30 minutes during an upstream outage.
+const OPENAI_EMBEDDING_TIMEOUT_MS = 20_000;
+const OPENAI_EMBEDDING_MAX_RETRIES = 1;
+
 let cachedClient: OpenAI | null = null;
 
 /**
@@ -105,7 +111,11 @@ function getClient(apiKey?: string): OpenAI {
     );
   }
   if (!cachedClient || apiKey) {
-    cachedClient = new OpenAI({ apiKey: key });
+    cachedClient = new OpenAI({
+      apiKey: key,
+      timeout: OPENAI_EMBEDDING_TIMEOUT_MS,
+      maxRetries: OPENAI_EMBEDDING_MAX_RETRIES,
+    });
   }
   return cachedClient;
 }
