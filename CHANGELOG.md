@@ -6,6 +6,14 @@
 
 * **cli:** require Node.js 24.15+ and use its built-in SQLite driver, removing the native `better-sqlite3` install dependency and its deprecated `prebuild-install` warning while preserving existing local database files
 
+## [0.11.60](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.59...v0.11.60) (2026-12-17)
+
+
+### Bug Fixes
+
+* **core:** bound OpenAI embedding requests with a timeout ([#258](https://github.com/MiguelMedeiros/unforgit/issues/258)) ([5364917](https://github.com/MiguelMedeiros/unforgit/commit/5364917e29d4e69f0170d291e27428469f8220e1))
+* **deps:** update vite to 7.3.8 (GHSA-p4f5-76q4-ffq7) ([#260](https://github.com/MiguelMedeiros/unforgit/issues/260)) ([c5db2e3](https://github.com/MiguelMedeiros/unforgit/commit/c5db2e382fedb11e76905bb752963973d3cbb82f))
+
 ## [0.11.59](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.58...v0.11.59) (2026-12-16)
 
 
