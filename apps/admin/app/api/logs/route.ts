@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiFetch } from "@/lib/api-proxy";
 
 const API_URL = process.env.API_URL || process.env.UNFORGIT_API_URL || "http://localhost:3737";
 
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
   const endpoint = isAdmin ? "/v1/admin/logs" : "/v1/auth/me/logs";
   const url = queryString ? `${API_URL}${endpoint}?${queryString}` : `${API_URL}${endpoint}`;
 
-  const response = await fetch(url, {
+  const response = await apiFetch(url, {
     headers: {
       Authorization: authHeader,
     },

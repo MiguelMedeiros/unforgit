@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiFetch } from "@/lib/api-proxy";
 import { filterRepositoryApiKeys } from "@/lib/api-key-scope";
 
 const API_URL = process.env.API_URL || process.env.UNFORGIT_API_URL || "http://localhost:3737";
@@ -18,7 +19,7 @@ export async function GET(
   }
 
   try {
-    const res = await fetch(`${API_URL}/v1/admin/api-keys`, {
+    const res = await apiFetch(`${API_URL}/v1/admin/api-keys`, {
       headers: {
         Authorization: authHeader,
       },
@@ -59,7 +60,7 @@ export async function POST(
   }
 
   try {
-    const res = await fetch(`${API_URL}/v1/admin/api-keys`, {
+    const res = await apiFetch(`${API_URL}/v1/admin/api-keys`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

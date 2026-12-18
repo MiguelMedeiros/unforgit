@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getApiUrl } from "@/lib/api-proxy";
+import { getApiUrl, apiFetch } from "@/lib/api-proxy";
 import { parseIntegerQuery } from "../../../../../../lib/query-params";
 
 interface Memory {
@@ -46,7 +46,7 @@ export async function GET(
   if (offset instanceof NextResponse) return offset;
 
   try {
-    const memoriesRes = await fetch(
+    const memoriesRes = await apiFetch(
       `${getApiUrl()}/v1/admin/repos/${encodeURIComponent(org)}/${encodeURIComponent(repo)}/memories?limit=1000&offset=0`,
       { headers: { Authorization: authHeader } }
     );

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiFetch } from "@/lib/api-proxy";
 
 const API_URL = process.env.API_URL || "http://localhost:3737";
 
@@ -38,7 +39,7 @@ export async function GET(request: NextRequest) {
 
     const endpoint = isAdmin ? "/v1/admin/api-keys" : "/v1/auth/me/keys";
 
-    const res = await fetch(`${API_URL}${endpoint}`, {
+    const res = await apiFetch(`${API_URL}${endpoint}`, {
       headers: forwardHeaders(request),
     });
 
@@ -69,7 +70,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const endpoint = isAdmin ? "/v1/admin/api-keys" : "/v1/auth/me/keys";
 
-    const res = await fetch(`${API_URL}${endpoint}`, {
+    const res = await apiFetch(`${API_URL}${endpoint}`, {
       method: "POST",
       headers: forwardHeaders(request),
       body: JSON.stringify(body),

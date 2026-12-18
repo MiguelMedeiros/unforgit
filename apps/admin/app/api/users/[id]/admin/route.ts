@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiFetch } from "@/lib/api-proxy";
 
 const API_URL = process.env.API_URL || process.env.UNFORGIT_API_URL || "http://localhost:3737";
 
@@ -16,7 +17,7 @@ export async function PATCH(
     );
   }
 
-  const response = await fetch(`${API_URL}/v1/admin/users/${encodeURIComponent(id)}/admin`, {
+  const response = await apiFetch(`${API_URL}/v1/admin/users/${encodeURIComponent(id)}/admin`, {
     method: "PATCH",
     headers: {
       Authorization: authHeader,

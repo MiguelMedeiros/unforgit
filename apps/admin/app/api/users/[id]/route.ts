@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiFetch } from "@/lib/api-proxy";
 
 const API_URL = process.env.API_URL || process.env.UNFORGIT_API_URL || "http://localhost:3737";
 
@@ -16,7 +17,7 @@ export async function GET(
     );
   }
 
-  const response = await fetch(`${API_URL}/v1/admin/users/${encodeURIComponent(id)}`, {
+  const response = await apiFetch(`${API_URL}/v1/admin/users/${encodeURIComponent(id)}`, {
     headers: {
       Authorization: authHeader,
     },
@@ -45,7 +46,7 @@ export async function DELETE(
     );
   }
 
-  const response = await fetch(`${API_URL}/v1/admin/users/${encodeURIComponent(id)}`, {
+  const response = await apiFetch(`${API_URL}/v1/admin/users/${encodeURIComponent(id)}`, {
     method: "DELETE",
     headers: {
       Authorization: authHeader,

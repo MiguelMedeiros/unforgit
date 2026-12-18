@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiFetch } from "@/lib/api-proxy";
 
 const API_URL = process.env.API_URL || process.env.UNFORGIT_API_URL || "http://localhost:3737";
 
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
   const isAdmin = payload?.isAdmin === true || payload?.role === "admin";
 
   if (isAdmin) {
-    const response = await fetch(`${API_URL}/v1/admin/repos`, {
+    const response = await apiFetch(`${API_URL}/v1/admin/repos`, {
       headers: {
         Authorization: authHeader,
       },
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(data);
   }
 
-  const meResponse = await fetch(`${API_URL}/v1/auth/me`, {
+  const meResponse = await apiFetch(`${API_URL}/v1/auth/me`, {
     headers: {
       Authorization: authHeader,
     },

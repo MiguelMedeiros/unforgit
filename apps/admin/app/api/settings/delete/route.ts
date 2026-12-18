@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiFetch } from "@/lib/api-proxy";
 
 const API_URL = process.env.API_URL || process.env.UNFORGIT_API_URL || "http://localhost:3737";
 
@@ -13,7 +14,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    const response = await fetch(`${API_URL}/v1/auth/delete-account`, {
+    const response = await apiFetch(`${API_URL}/v1/auth/delete-account`, {
       method: "DELETE",
       headers: {
         Authorization: authHeader,
