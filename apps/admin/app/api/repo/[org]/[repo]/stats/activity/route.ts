@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getApiUrl } from "@/lib/api-proxy";
+import { getApiUrl, apiFetch } from "@/lib/api-proxy";
 
 interface DailyCount {
   date: string | Date;
@@ -27,7 +27,7 @@ export async function GET(
   }
 
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `${getApiUrl()}/v1/admin/repos/${encodeURIComponent(org)}/${encodeURIComponent(repo)}/stats/activity`,
       { headers: { Authorization: authHeader } }
     );

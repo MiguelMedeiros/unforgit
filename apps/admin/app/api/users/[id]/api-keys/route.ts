@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiFetch } from "@/lib/api-proxy";
 
 const API_URL = process.env.API_URL || process.env.UNFORGIT_API_URL || "http://localhost:3737";
 
@@ -18,7 +19,7 @@ export async function POST(
 
   const body = await request.json();
 
-  const response = await fetch(`${API_URL}/v1/admin/users/${encodeURIComponent(id)}/api-keys`, {
+  const response = await apiFetch(`${API_URL}/v1/admin/users/${encodeURIComponent(id)}/api-keys`, {
     method: "POST",
     headers: {
       Authorization: authHeader,
