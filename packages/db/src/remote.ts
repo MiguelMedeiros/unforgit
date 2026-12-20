@@ -524,7 +524,8 @@ export class RemoteStore {
 
     const rows = await this.prisma.memory.findMany({
       where,
-      orderBy: { [sortField]: query.sortOrder ?? "desc" },
+      // Only pass Prisma a known direction; unvalidated query strings would otherwise surface as 500s.
+      orderBy: { [sortField]: query.sortOrder === "asc" ? "asc" : "desc" },
     });
 
     const filtered = filterExpiredMemories(
