@@ -35,7 +35,12 @@ const patchedMinimums: Record<string, string> = {
   sharp: "0.35.5",
   // GHSA-5r4p-p66f-jhc7: serveStatic decodes the request path twice, allowing
   // middleware bypass on static paths (reached via prisma > @prisma/dev).
-  hono: "4.13.11",
+  // GHSA-fchq-xxfc-3c5m: unchecked Host header in the AWS Lambda adapters
+  // (fixed in 4.13.26).
+  hono: "4.13.26",
+  // GHSA-mc5p-3gj7-h877: code injection via es-toolkit/compat template options
+  // (reached via apps/web > recharts, which does not import template).
+  "es-toolkit": "1.53.1",
   // GHSA-rmxm-3fg6-px4f: serveStatic decodes the request path a second time,
   // allowing middleware bypass on static paths (reached via prisma >
   // @prisma/dev).
