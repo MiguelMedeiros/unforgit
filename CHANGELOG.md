@@ -6,6 +6,13 @@
 
 * **cli:** require Node.js 24.15+ and use its built-in SQLite driver, removing the native `better-sqlite3` install dependency and its deprecated `prebuild-install` warning while preserving existing local database files
 
+## [0.11.62](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.61...v0.11.62) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update mysql2 to 3.25.0 (GHSA-f763-mv98-7rv9) ([#264](https://github.com/MiguelMedeiros/unforgit/issues/264)) ([3cd2b4c](https://github.com/MiguelMedeiros/unforgit/commit/3cd2b4ca9558783489fcb1a07d7cd0f23c2a1520))
+
 ## [0.11.61](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.60...v0.11.61) (2026-12-20)
 
 
