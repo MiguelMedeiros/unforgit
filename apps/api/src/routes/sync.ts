@@ -1,6 +1,13 @@
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import { RemoteStore } from "unforgit-db";
-import { deleteMemorySchema, type Memory, type Tombstone } from "unforgit-shared";
+import {
+  deleteMemorySchema,
+  memoryTypeSchema,
+  statusSchema,
+  visibilitySchema,
+  type Memory,
+  type Tombstone,
+} from "unforgit-shared";
 
 interface SyncQueryParams {
   orgId: string;
@@ -92,6 +99,26 @@ function hasRequiredStrings(
   );
 }
 
+// Local stores enforce these values with CHECK constraints, so persisting an
+// unsupported one would abort every later pull of the repository. "auto" is a
+// create-time hint, never a stored visibility.
+const PUSH_ENUM_FIELDS = {
+  memoryType: memoryTypeSchema,
+  visibility: visibilitySchema.exclude(["auto"]),
+  status: statusSchema,
+};
+
+function findUnsupportedPushField(
+  body: PushBody,
+): { field: string; allowed: readonly string[] } | undefined {
+  for (const [field, schema] of Object.entries(PUSH_ENUM_FIELDS)) {
+    if (!schema.safeParse(body[field as keyof PushBody]).success) {
+      return { field, allowed: schema.options };
+    }
+  }
+  return undefined;
+}
+
 export const syncRoutes: FastifyPluginAsync<{ store: RemoteStore }> = async (
   app,
   { store },
@@ -170,6 +197,13 @@ export const syncRoutes: FastifyPluginAsync<{ store: RemoteStore }> = async (
         ])
       ) {
         return reply.status(400).send({ error: "Invalid sync push body" });
+      }
+
+      const unsupported = findUnsupportedPushField(body);
+      if (unsupported) {
+        return reply.status(400).send({
+          error: `${unsupported.field} must be one of: ${unsupported.allowed.join(", ")}`,
+        });
       }
 
       const createdAt = parseDate(body.createdAt);
