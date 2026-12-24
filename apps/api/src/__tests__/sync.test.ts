@@ -56,6 +56,99 @@ describe("sync routes", () => {
     await app.close();
   });
 
+  // Local stores enforce these values with CHECK constraints, so one invalid
+  // row accepted here would abort every later pull of the repository.
+  it.each([
+    ["memoryType", "note"],
+    ["visibility", "auto"],
+    ["status", "archived"],
+  ])("rejects a push with an unsupported %s before calling the store", async (field, value) => {
+    const store = buildStore();
+    store.validateApiKey.mockResolvedValue({
+      id: "key-id",
+      orgId: "org-a",
+      repoId: "repo-a",
+      name: "test-key",
+    });
+    store.upsertFromLocal.mockResolvedValue({ action: "created", conflict: false });
+    const app = Fastify();
+    app.addHook("onRequest", createAuthMiddleware(store));
+    await app.register(syncRoutes, { store });
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/v1/sync/push",
+      headers: { authorization: "Bearer valid-token" },
+      payload: {
+        id: "memory-id",
+        orgId: "org-a",
+        repoId: "repo-a",
+        memoryType: "semantic",
+        visibility: "repo",
+        status: "active",
+        text: "memory",
+        version: 1,
+        createdAt: "2026-12-24T00:00:00.000Z",
+        updatedAt: "2026-12-24T00:00:00.000Z",
+        [field]: value,
+      },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error).toContain(field);
+    expect(store.getById).not.toHaveBeenCalled();
+    expect(store.upsertFromLocal).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it.each([
+    ["memoryType", ["episodic", "semantic", "procedural"]],
+    ["visibility", ["private", "repo"]],
+    ["status", ["active", "deprecated", "superseded", "deleted"]],
+  ])("accepts every supported %s on push", async (field, values) => {
+    const store = buildStore();
+    store.validateApiKey.mockResolvedValue({
+      id: "key-id",
+      orgId: "org-a",
+      repoId: "repo-a",
+      name: "test-key",
+    });
+    store.upsertFromLocal.mockResolvedValue({ action: "created", conflict: false });
+    const app = Fastify();
+    app.addHook("onRequest", createAuthMiddleware(store));
+    await app.register(syncRoutes, { store });
+
+    for (const value of values) {
+      const response = await app.inject({
+        method: "POST",
+        url: "/v1/sync/push",
+        headers: { authorization: "Bearer valid-token" },
+        payload: {
+          id: "memory-id",
+          orgId: "org-a",
+          repoId: "repo-a",
+          memoryType: "semantic",
+          visibility: "repo",
+          status: "active",
+          text: "memory",
+          version: 1,
+          createdAt: "2026-12-24T00:00:00.000Z",
+          updatedAt: "2026-12-24T00:00:00.000Z",
+          [field]: value,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(store.upsertFromLocal).toHaveBeenLastCalledWith(
+        expect.objectContaining({ [field]: value }),
+        { orgId: "org-a", repoId: "repo-a" },
+      );
+    }
+
+    await app.close();
+  });
+
   it("rejects a missing tombstone body before calling the store", async () => {
     const store = buildStore();
     const app = await buildSyncApp(store);
