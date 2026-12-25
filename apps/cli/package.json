@@ -1,6 +1,6 @@
 {
   "name": "unforgit",
-  "version": "0.11.63",
+  "version": "0.11.64",
   "mcpName": "io.github.miguelmedeiros/unforgit",
   "type": "module",
   "bin": {

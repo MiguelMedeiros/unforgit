@@ -6,6 +6,13 @@
 
 * **cli:** require Node.js 24.15+ and use its built-in SQLite driver, removing the native `better-sqlite3` install dependency and its deprecated `prebuild-install` warning while preserving existing local database files
 
+## [0.11.64](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.63...v0.11.64) (2026-12-24)
+
+
+### Bug Fixes
+
+* **api:** reject unsupported enum values on sync push ([#268](https://github.com/MiguelMedeiros/unforgit/issues/268)) ([601a61d](https://github.com/MiguelMedeiros/unforgit/commit/601a61dfefbf4b03360d71070ffaa70cbbb68076))
+
 ## [0.11.63](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.62...v0.11.63) (2026-12-22)
 
 
