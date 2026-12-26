@@ -70,6 +70,48 @@ describe("markdown memory bridge", () => {
     expect(memories.filter((memory) => shouldImportMarkdownMemory(memory, findings))).toHaveLength(1);
   });
 
+  // Fixtures are assembled at runtime so no token-shaped literal lives in the repository.
+  const filler = "a1B2".repeat(10);
+
+  it.each([
+    ["OpenAI project key", `Use ${["sk", "proj", filler].join("-")} for embeddings`],
+    ["OpenAI legacy key", `Use ${["sk", filler].join("-")} for embeddings`],
+    ["Anthropic key", `Use ${["sk", "ant", "api03", filler].join("-")} for Claude`],
+    ["GitHub fine-grained token", `Clone with ${["github", "pat", filler].join("_")}`],
+    ["AWS access key id", `Deploy as ${["AKIA", "ABCD".repeat(4)].join("")}`],
+    ["Stripe live key", `Charge with ${["sk", "live", filler].join("_")}`],
+    ["Slack bot token", `Notify with ${["xoxb", filler].join("-")}`],
+    ["npm token", `Publish with ${["npm", filler.slice(0, 36)].join("_")}`],
+    ["Google API key", `Maps uses ${["AIza", filler.slice(0, 35)].join("")}`],
+    ["encrypted private key", ["-----BEGIN ENCRYPTED", "PRIVATE KEY-----"].join(" ")],
+    ["password label", "Staging password: placeholder-value"],
+    ["bold password label", "**Password:** placeholder-value"],
+    ["API key label", "Staging API key: placeholder-value"],
+    ["password assignment", "DB_PASSWORD=placeholder-value"],
+    ["quoted token assignment", 'export DEPLOY_TOKEN="placeholder-value"'],
+  ])("blocks import of a bullet containing a credential: %s", (_name, text) => {
+    const memories = parseMarkdownMemories(`- ${text}\n`, { sourceFile: "MEMORY.md" });
+    const findings = findUnsafeMarkdownMemoryFindings(memories);
+
+    expect(findings).toEqual([
+      expect.objectContaining({ reason: "possible-secret", severity: "error" }),
+    ]);
+    expect(shouldImportMarkdownMemory(memories[0], findings)).toBe(false);
+  });
+
+  it.each([
+    "Never commit a password or API key to the repository.",
+    "Rotate the deploy token every 90 days.",
+    "Run with OPENAI_API_KEY=$OPENAI_API_KEY pnpm test",
+    "Set UNFORGIT_API_KEY=<your-key> before pushing",
+    "Keep max_tokens = 1000 for consolidation prompts.",
+    "Use the sk-learn pipeline and npm_config_registry for mirrors.",
+  ])("keeps importing safe guidance that only mentions credentials: %s", (text) => {
+    const memories = parseMarkdownMemories(`- ${text}\n`, { sourceFile: "MEMORY.md" });
+
+    expect(findUnsafeMarkdownMemoryFindings(memories)).toEqual([]);
+  });
+
   it("exports active memories to deterministic Claude-compatible markdown with stable ids", () => {
     const markdown = exportMarkdownMemories([
       {

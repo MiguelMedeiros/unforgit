@@ -68,6 +68,24 @@ describe("md command", () => {
     }
   });
 
+  it("never stores a bare provider key when applying a markdown import", async () => {
+    const memoryPath = path.join(tmp.dir, "MEMORY.md");
+    const providerKey = ["sk", "proj", "a1B2".repeat(10)].join("-");
+    fs.writeFileSync(memoryPath, `# Memory\n\n## Conventions\n\n- Embeddings use ${providerKey}\n- Use UTC timestamps everywhere.\n`, "utf-8");
+
+    const result = await runCommand(["md", "import", memoryPath, "--apply", "--json"], { cwd: tmp.dir });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).not.toContain(providerKey);
+    const store = new LocalStore(tmp.dbPath);
+    try {
+      const memories = store.list({ orgId: "test-org", repoId: "test-repo", limit: 10 });
+      expect(memories.map((memory) => memory.text)).toEqual(["Use UTC timestamps everywhere."]);
+    } finally {
+      store.close();
+    }
+  });
+
   it("exports active memories into a Claude-compatible markdown file", async () => {
     const store = new LocalStore(tmp.dbPath);
     try {
