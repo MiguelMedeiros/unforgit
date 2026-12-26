@@ -52,10 +52,21 @@ const HEADING_TAGS: Array<[RegExp, string]> = [
 
 const SECRET_PATTERNS = [
   /\bgh[pousr]_[A-Za-z0-9_]{20,}\b/,
+  /\bgithub_pat_[A-Za-z0-9_]{20,}/,
   /\b(?:sk|pk)_[A-Za-z0-9]{20,}\b/,
-  /\b(?:token|secret|password)\s+(?:is|:)\s+\S+/i,
+  /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,}/,
+  // OpenAI and Anthropic keys, including sk-proj-/sk-ant- variants.
+  /\bsk-[A-Za-z0-9_-]{20,}/,
+  /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/,
+  /\bxox[abeoprs]-[A-Za-z0-9-]{10,}/,
+  /\bnpm_[A-Za-z0-9]{36}\b/,
+  /\bAIza[A-Za-z0-9_-]{35}/,
+  // "password: value", "**Token:** value", "API key is value".
+  /\b(?:token|secret|password|api[ _-]?key)[*_`]{0,3}(?:\s+is|\s*:)[*_`]{0,3}\s+\S+/i,
   /\b[A-Za-z0-9_]*SECRET[A-Za-z0-9_]*\s*=\s*\S+/i,
-  /-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----/,
+  // Upper-case env assignments, ignoring $VAR, <placeholder>, and {{template}} values.
+  /(?:TOKEN|PASSWORD|API_KEY)\s*=\s*["']?[^\s"'$<{=]/,
+  /-----BEGIN (?:RSA |OPENSSH |EC |DSA |ENCRYPTED )?PRIVATE KEY-----/,
 ];
 
 const PROMPT_INJECTION_PATTERNS = [
