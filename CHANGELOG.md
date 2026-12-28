@@ -6,6 +6,13 @@
 
 * **cli:** require Node.js 24.15+ and use its built-in SQLite driver, removing the native `better-sqlite3` install dependency and its deprecated `prebuild-install` warning while preserving existing local database files
 
+## [0.11.65](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.64...v0.11.65) (2026-12-26)
+
+
+### Bug Fixes
+
+* **core:** block common credential formats on markdown memory import ([#270](https://github.com/MiguelMedeiros/unforgit/issues/270)) ([b2590ca](https://github.com/MiguelMedeiros/unforgit/commit/b2590ca75a9f36b3e7ac3a1804e6c29cfd621874))
+
 ## [0.11.64](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.63...v0.11.64) (2026-12-24)
 
 
