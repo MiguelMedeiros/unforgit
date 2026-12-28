@@ -209,7 +209,7 @@ unforgit remerge <consolidation-id> -t "Updated text with new insights" --add "<
 unforgit history <memory-id>
 ```
 
-The original memories are preserved and linked via `derived_from` relationships. By default, source memories are marked as `superseded` so they don't clutter recall results, but the history is always accessible.
+The original memories are preserved and linked via `derived_from` relationships. By default, source memories are marked as `superseded` so they don't clutter recall results, but the history is always accessible. Pass `--no-supersede` to keep them active.
 
 ## Reset
 

@@ -67,6 +67,7 @@ export const mergeCommand = new Command("merge")
         }
       }
 
+      const keepSourcesActive = opts.supersede === false;
       const result = store.consolidateMemories({
         orgId: config.remote.orgId || "local",
         repoId: config.remote.repoId || "local",
@@ -74,19 +75,20 @@ export const mergeCommand = new Command("merge")
         consolidatedText: opts.text,
         memoryType: opts.type as MemoryType | undefined,
         tags: opts.tags ? opts.tags.split(",").map((t: string) => t.trim()) : undefined,
-        preserveOriginals: opts.supersede !== false,
+        preserveOriginals: keepSourcesActive,
       });
 
       logger.info("Merge complete!");
       logger.info(`  Consolidated ID: ${result.consolidatedId}`);
       logger.info(`  Version: ${result.version}`);
-      logger.info(`  Sources preserved: ${result.sourcesPreserved}`);
       logger.info(
         `  Source IDs: ${result.sourceIds.map((id) => id.slice(0, 8)).join(", ")}`,
       );
       logger.info("");
       logger.info(
-        "Original memories are linked via 'derived_from' and marked as 'superseded'.",
+        keepSourcesActive
+          ? "Original memories are linked via 'derived_from' and remain active."
+          : "Original memories are linked via 'derived_from' and marked as 'superseded'.",
       );
       logger.info("Use 'unforgit history <id>' to view the consolidation history.");
     } catch (err) {
