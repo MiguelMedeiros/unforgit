@@ -6,6 +6,13 @@
 
 * **cli:** require Node.js 24.15+ and use its built-in SQLite driver, removing the native `better-sqlite3` install dependency and its deprecated `prebuild-install` warning while preserving existing local database files
 
+## [0.11.66](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.65...v0.11.66) (2026-12-28)
+
+
+### Bug Fixes
+
+* **cli:** make merge supersede source memories unless --no-supersede is set ([#272](https://github.com/MiguelMedeiros/unforgit/issues/272)) ([4366923](https://github.com/MiguelMedeiros/unforgit/commit/43669239e61f300b37f9a7cca89fd0b20c5ef5d9))
+
 ## [0.11.65](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.64...v0.11.65) (2026-12-26)
 
 
