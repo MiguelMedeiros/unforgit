@@ -25,7 +25,9 @@ const patchedMinimums: Record<string, string> = {
   "brace-expansion": "5.0.12",
   // GHSA-g3hv-75wg-m249: denial of service via globparts amplification
   // (every release below 11.0.1; reached via eslint and typescript-eslint).
-  minimatch: "11.0.1",
+  // GHSA-p9q2-3w37-w9wr: superlinear compile-time denial of service in
+  // mergeRows (11.x, fixed in 11.0.25).
+  minimatch: "11.0.25",
   // GHSA-jqcg-44mw-7w3h: IP spoofing via IPv4-mapped IPv6 trust subnet.
   "proxy-addr": "2.0.8",
   // GHSA-68fv-2mgg-jv7q: event-loop denial of service via indexed source-map
