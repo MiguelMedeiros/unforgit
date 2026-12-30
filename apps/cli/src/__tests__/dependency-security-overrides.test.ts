@@ -33,6 +33,13 @@ const patchedMinimums: Record<string, string> = {
   // GHSA-68fv-2mgg-jv7q: event-loop denial of service via indexed source-map
   // section offsets.
   "source-map-js": "1.2.2",
+  // GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr: remote denial of service via
+  // retained fragment buffers and an uncaught TypeError while parsing frames
+  // (8.x, fixed in 8.23.2; reached via puppeteer and the openai optional peer).
+  ws: "8.23.2",
+  // GHSA-2xrw-5p2q-h55j: denial of service via alias fan-out in complex mapping
+  // keys (4.x, fixed in 4.3.3; reached via eslint > @eslint/eslintrc).
+  "js-yaml": "4.3.3",
   // GHSA-wq5f-xc86-pv6w: sharp advisory fixed in 0.35.5.
   sharp: "0.35.5",
   // GHSA-5r4p-p66f-jhc7: serveStatic decodes the request path twice, allowing
