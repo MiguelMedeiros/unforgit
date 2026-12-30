@@ -45,7 +45,8 @@ describe("canonical React lint annotations", () => {
     );
 
     expect(warnings).toEqual([]);
-  });
+    // Lints three whole apps, which can exceed the default 15 s on a busy host.
+  }, 60_000);
 
   it("allows Next.js metadata exports next to app components", async () => {
     const [result] = await eslint.lintText(
