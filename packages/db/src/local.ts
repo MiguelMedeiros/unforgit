@@ -263,6 +263,16 @@ function nonExpiredMemoryClause(alias?: string): string {
   return `(${prefix}status != 'active' OR ${prefix}ttl_seconds IS NULL OR datetime(${prefix}created_at, '+' || ${prefix}ttl_seconds || ' seconds') >= datetime('now'))`;
 }
 
+/** Applies the recall() type, tag, and time filters to a semantic-only match. */
+function matchesRecallFilters(memory: Memory, query: RecallQuery): boolean {
+  const { types, tags, timeRange } = query;
+  if (types?.length && !types.includes(memory.memoryType)) return false;
+  if (tags?.length && !tags.some((tag) => memory.tags.includes(tag))) return false;
+  if (timeRange?.from && memory.createdAt < timeRange.from) return false;
+  if (timeRange?.to && memory.createdAt > timeRange.to) return false;
+  return true;
+}
+
 export class LocalStore {
   private db: NodeSqliteDatabase;
 
@@ -2089,17 +2099,18 @@ export class LocalStore {
     const usageMap = new Map(usageStats.map((stat) => [stat.memoryId, stat]));
 
     const sortedByEmbedding = Array.from(embeddingScores.entries())
-      .filter(([id]) => !ftsIds.has(id))
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, k);
+      .filter(([id, similarity]) => !ftsIds.has(id) && similarity >= 0.3)
+      .sort((a, b) => b[1] - a[1]);
 
     const additionalMemories: RecallResult[] = [];
     for (const [memoryId, similarity] of sortedByEmbedding) {
-      if (similarity < 0.3) continue;
+      // Count only accepted memories so filtered-out ones cannot use up the limit.
+      if (additionalMemories.length >= k) break;
       const memory = this.getById(memoryId);
       if (
         !memory ||
         memory.status !== "active" ||
+        !matchesRecallFilters(memory, query) ||
         (!query.includeExpired && memory.ttlSeconds && memory.createdAt.getTime() + memory.ttlSeconds * 1000 <= Date.now())
       ) {
         continue;
