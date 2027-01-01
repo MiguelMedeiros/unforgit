@@ -6,6 +6,13 @@
 
 * **cli:** require Node.js 24.15+ and use its built-in SQLite driver, removing the native `better-sqlite3` install dependency and its deprecated `prebuild-install` warning while preserving existing local database files
 
+## [0.11.68](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.67...v0.11.68) (2027-01-01)
+
+
+### Bug Fixes
+
+* **db:** apply recall filters to semantic-only matches ([#277](https://github.com/MiguelMedeiros/unforgit/issues/277)) ([4dd6aca](https://github.com/MiguelMedeiros/unforgit/commit/4dd6aca1e4e2d7b2717b0a9802b7ae9612247206))
+
 ## [0.11.67](https://github.com/MiguelMedeiros/unforgit/compare/v0.11.66...v0.11.67) (2026-12-30)
 
 
