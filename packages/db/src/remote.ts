@@ -1465,6 +1465,22 @@ export class RemoteStore {
     const usageStats = await this.getUsageStats(query.orgId, query.repoId);
     const usageMap = new Map(usageStats.map((stat) => [stat.memoryId, stat]));
 
+    // Semantic-only matches bypass recall(), so they need the same filters.
+    const filters: Prisma.Sql[] = [];
+    if (query.types?.length) {
+      filters.push(Prisma.sql`AND m.memory_type IN (${Prisma.join(query.types)})`);
+    }
+    if (query.tags?.length) {
+      filters.push(Prisma.sql`AND m.tags && ARRAY[${Prisma.join(query.tags)}]::text[]`);
+    }
+    if (query.timeRange?.from) {
+      filters.push(Prisma.sql`AND m.created_at >= ${query.timeRange.from}`);
+    }
+    if (query.timeRange?.to) {
+      filters.push(Prisma.sql`AND m.created_at <= ${query.timeRange.to}`);
+    }
+    const filterSql = filters.length > 0 ? Prisma.join(filters, " ") : Prisma.empty;
+
     const embeddingResults = await this.prisma.$queryRaw<
       Array<{
         memory_id: string;
@@ -1483,6 +1499,7 @@ export class RemoteStore {
           m.ttl_seconds IS NULL
           OR m.created_at + (m.ttl_seconds * INTERVAL '1 second') >= NOW()
         )
+        ${filterSql}
       ORDER BY e.embedding_vector <=> ${vectorStr}::vector
       LIMIT ${k * 2}
     `;
